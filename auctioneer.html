@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auctioneer Control | Badminton Auction</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', 'Segoe UI', 'Arial', sans-serif;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+    
+    body {
+      min-height: 100vh;
+      color: #fff;
+      background: #0a0f1e;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.2), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(124, 255, 143, 0.2), transparent 50%),
+        linear-gradient(135deg, #0a0f1e 0%, #1a2a3a 50%, #0f1a2a 100%);
+      z-index: -2;
+      animation: bgShift 12s ease infinite;
+    }
+    
+    @keyframes bgShift {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.05); }
+    }
+    
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(2px 2px at 15% 25%, rgba(0,212,255,0.4), transparent),
+        radial-gradient(3px 3px at 85% 45%, rgba(124,255,143,0.4), transparent),
+        radial-gradient(1px 1px at 45% 75%, rgba(0,212,255,0.3), transparent);
+      background-size: 250px 250px;
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: -1;
+      animation: floatParticles 20s linear infinite;
+    }
+    
+    @keyframes floatParticles {
+      0% { background-position: 0 0; }
+      100% { background-position: 250px 250px; }
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      background: rgba(10, 25, 35, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 28px;
+      padding: 20px 28px;
+      animation: slideDown 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .topbar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+      animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+      0% { left: -100%; }
+      20%, 100% { left: 100%; }
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .title h1 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d4ff, #7cff8f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .title p {
+      color: #b8c7ff;
+      font-weight: 500;
+    }
+    
+    .home-btn {
+      text-decoration: none;
+      color: #111;
+      background: linear-gradient(135deg, #00d4ff, #7cff8f);
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .home-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    .home-btn:hover::before {
+      left: 100%;
+    }
+    
+    .home-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+    }
+    
+    .live-banner {
+      background: linear-gradient(135deg, #ff3366, #ff6b3d);
+      padding: 12px 24px;
+      border-radius: 28px;
+      text-align: center;
+      margin-bottom: 28px;
+      animation: pulse 1.5s ease-in-out infinite;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.02);
+        box-shadow: 0 0 40px rgba(255, 51, 102, 0.8);
+      }
+    }
+    
+    .live-banner span {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    
+    .auction-card {
+      background: rgba(10, 25, 35, 0.85);
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(0, 212, 255, 0.5);
+      border-radius: 32px;
+      padding: 32px;
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .auction-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.1), transparent);
+      animation: rotate 15s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .player-info {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .player-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #00d4ff;
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+      transition: all 0.3s ease;
+    }
+    
+    .player-img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(0, 212, 255, 0.8);
+    }
+    
+    .player-details h2 {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff, #00d4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .player-details p {
+      color: #b8c7ff;
+      margin: 8px 0;
+      font-size: 1.1rem;
+    }
+    
+    .player-details strong {
+      color: #7cff8f;
+      font-size: 1.3rem;
+    }
+    
+    .bid-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin: 32px 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .bid-box {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .bid-box:hover {
+      border-color: #7cff8f;
+      transform: translateY(-5px);
+    }
+    
+    .bid-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #7cff8f;
+      margin-bottom: 12px;
+    }
+    
+    .bid-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    
+    .timer-box {
+      background: linear-gradient(135deg, #ff3366, #ff6b3d);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      animation: timerGlow 1s ease-in-out infinite;
+    }
+    
+    @keyframes timerGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 102, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 51, 102, 0.6); }
+    }
+    
+    .timer-label {
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    
+    .timer-value {
+      font-size: 3rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 32px 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: 28px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 140px;
+    }
+    
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    button:hover::before {
+      left: 100%;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff, #7cff8f);
+      color: #111;
+      box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ff3366, #ff6b3d);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(255, 51, 102, 0.4);
+    }
+    
+    .btn-warning {
+      background: linear-gradient(135deg, #ffc94a, #ffb347);
+      color: #111;
+      box-shadow: 0 5px 20px rgba(255, 201, 74, 0.4);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #4caf50, #8bc34a);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #9c27b0, #e040fb);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(156, 39, 176, 0.4);
+    }
+    
+    .player-selector {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 24px;
+      padding: 20px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .player-selector select {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 24px;
+      border: 2px solid rgba(0, 212, 255, 0.3);
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    
+    .player-selector select:focus {
+      border-color: #00d4ff;
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    
+    .stat-card {
+      background: rgba(10, 25, 35, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: #7cff8f;
+    }
+    
+    .stat-card h4 {
+      color: #7cff8f;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    
+    .stat-card .number {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d4ff, #7cff8f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .feed-section {
+      background: rgba(10, 25, 35, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 28px;
+      padding: 28px;
+      margin-top: 28px;
+    }
+    
+    .feed-section h3 {
+      margin-bottom: 20px;
+      color: #00d4ff;
+    }
+    
+    .feed-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .feed-item {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      animation: slideInLeft 0.3s ease;
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .feed-item strong {
+      color: #7cff8f;
+    }
+    
+    .msg {
+      margin-top: 16px;
+      padding: 12px 20px;
+      border-radius: 20px;
+      display: none;
+      font-weight: 600;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .msg.success {
+      display: block;
+      background: rgba(76, 175, 80, 0.2);
+      color: #a5ffb4;
+      border: 1px solid rgba(76, 175, 80, 0.4);
+    }
+    
+    .msg.error {
+      display: block;
+      background: rgba(255, 51, 102, 0.2);
+      color: #ffb0c0;
+      border: 1px solid rgba(255, 51, 102, 0.4);
+    }
+    
+    .empty {
+      text-align: center;
+      color: #b8c7ff;
+      padding: 40px;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+      
+      .bid-section {
+        grid-template-columns: 1fr;
+      }
+      
+      .player-info {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .controls button {
+        min-width: 120px;
+        padding: 12px 20px;
+      }
+      
+      .title h1 {
+        font-size: 1.5rem;
+      }
+      
+      .timer-value {
+        font-size: 2rem;
+      }
+      
+      .bid-value {
+        font-size: 1.8rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .controls {
+        flex-direction: column;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title">
+        <h1>🎤 Auctioneer Control Panel</h1>
+        <p>Manage live auction, control bids, and announce sold players</p>
+      </div>
+      <a href="index.html" class="home-btn">🏠 Back to Home</a>
+    </div>
+
+    <div class="live-banner">
+      <span>🔴 LIVE AUCTION IN PROGRESS 🔴</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>Total Players</h4>
+        <div class="number" id="totalPlayers">0</div>
+      </div>
+      <div class="stat-card">
+        <h4>Unsold Players</h4>
+        <div class="number" id="unsoldPlayers">0</div>
+      </div>
+      <div class="stat-card">
+        <h4>Sold Players</h4>
+        <div class="number" id="soldPlayers">0</div>
+      </div>
+      <div class="stat-card">
+        <h4>Active Teams</h4>
+        <div class="number" id="totalTeams">0</div>
+      </div>
+    </div>
+
+    <div class="auction-card">
+      <div class="player-info" id="playerInfo">
+        <img id="playerImage" class="player-img" src="https://via.placeholder.com/150?text=Select+Player" alt="Player">
+        <div class="player-details">
+          <h2 id="playerName">No Player Selected</h2>
+          <p>🏷️ Category: <strong id="playerCategory">-</strong></p>
+          <p>💰 Base Price: <strong id="playerBasePrice">-</strong></p>
+          <p>📊 Current Bid: <strong id="playerCurrentBid">-</strong></p>
+        </div>
+      </div>
+
+      <div class="bid-section">
+        <div class="bid-box">
+          <div class="bid-label">🏆 Highest Bidder</div>
+          <div class="bid-value" id="highestBidder">-</div>
+        </div>
+        <div class="bid-box">
+          <div class="bid-label">💵 Current Bid Amount</div>
+          <div class="bid-value" id="currentBidAmount">₹0</div>
+        </div>
+      </div>
+
+      <div class="bid-section">
+        <div class="timer-box">
+          <div class="timer-label">⏱️ BID TIMER</div>
+          <div class="timer-value" id="timer">0</div>
+          <div class="timer-label">seconds remaining</div>
+        </div>
+        <div class="bid-box">
+          <div class="bid-label">🎯 Next Bid Increment</div>
+          <div class="bid-value" id="nextBidIncrement">+₹50,000</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn" class="btn-primary">▶️ Start Auction</button>
+        <button id="pauseBtn" class="btn-warning">⏸️ Pause</button>
+        <button id="resetTimerBtn" class="btn-secondary">🔄 Reset Timer</button>
+        <button id="sellBtn" class="btn-success">✅ Sell Player</button>
+        <button id="stopBtn" class="btn-danger">⏹️ Stop Auction</button>
+      </div>
+
+      <div class="player-selector">
+        <label style="display: block; margin-bottom: 12px; color: #7cff8f; font-weight: 600;">👥 Select Player for Auction:</label>
+        <select id="playerSelect">
+          <option value="">-- Select a player --</option>
+        </select>
+      </div>
+
+      <div id="auctionMsg" class="msg"></div>
+    </div>
+
+    <div class="feed-section">
+      <h3>📢 Live Auction Feed</h3>
+      <div id="liveFeed" class="feed-list">
+        <div class="empty">No activity yet</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timerInterval = null;
+    let currentAuctionInterval = null;
+
+    function addToFeed(message, type = 'info') {
+      const feed = document.getElementById('liveFeed');
+      const feedItem = document.createElement('div');
+      feedItem.className = 'feed-item';
+      const timestamp = new Date().toLocaleTimeString();
+      feedItem.innerHTML = `[${timestamp}] ${message}`;
+      
+      if (feed.children.length === 0 || feed.children[0].classList.contains('empty')) {
+        feed.innerHTML = '';
+      }
+      
+      feed.insertBefore(feedItem, feed.firstChild);
+      
+      if (feed.children.length > 20) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function showMessage(el, text, type) {
+      el.className = "msg " + type;
+      el.textContent = text;
+      setTimeout(() => {
+        if (el.className.includes(type)) {
+          el.className = "msg";
+          el.textContent = "";
+        }
+      }, 3000);
+    }
+
+    function loadStats() {
+      const players = JSON.parse(localStorage.getItem('players')) || [];
+      const teams = JSON.parse(localStorage.getItem('teams')) || [];
+      const sold = JSON.parse(localStorage.getItem('soldPlayers')) || [];
+      
+      document.getElementById('totalPlayers').textContent = players.length;
+      document.getElementById('unsoldPlayers').textContent = players.filter(p => p.status === 'unsold').length;
+      document.getElementById('soldPlayers').textContent = sold.length;
+      document.getElementById('totalTeams').textContent = teams.length;
+    }
+
+    function loadPlayerSelector() {
+      const players = JSON.parse(localStorage.getItem('players')) || [];
+      const unsoldPlayers = players.filter(p => p.status === 'unsold');
+      const select = document.getElementById('playerSelect');
+      
+      select.innerHTML = '<option value="">-- Select a player --</option>';
+      
+      unsoldPlayers.forEach(player => {
+        const option = document.createElement('option');
+        option.value = player.id;
+        option.textContent = `${player.name} - ${player.category} (Base: ₹${player.basePrice.toLocaleString()})`;
+        select.appendChild(option);
+      });
+    }
+
+    function loadAuctionState() {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      if (!auction) return;
+      
+      const playerId = auction.playerId;
+      const currentBid = auction.currentBid;
+      const highestBidder = auction.highestBidder;
+      const status = auction.status;
+      const timer = auction.timer;
+      
+      document.getElementById('timer').textContent = timer;
+      document.getElementById('currentBidAmount').innerHTML = `₹${currentBid.toLocaleString()}`;
+      document.getElementById('highestBidder').textContent = highestBidder || '-';
+      
+      const nextIncrement = Math.max(50000, Math.floor(currentBid * 0.05));
+      document.getElementById('nextBidIncrement').innerHTML = `+₹${nextIncrement.toLocaleString()}`;
+      
+      if (playerId && status === 'active') {
+        const players = JSON.parse(localStorage.getItem('players')) || [];
+        const player = players.find(p => p.id === playerId);
+        if (player) {
+          document.getElementById('playerName').textContent = player.name;
+          document.getElementById('playerCategory').textContent = player.category;
+          document.getElementById('playerBasePrice').innerHTML = `₹${player.basePrice.toLocaleString()}`;
+          document.getElementById('playerCurrentBid').innerHTML = `₹${currentBid.toLocaleString()}`;
+          document.getElementById('playerImage').src = player.image;
+          document.getElementById('playerImage').onerror = function() {
+            this.src = 'https://via.placeholder.com/150?text=No+Img';
+          };
+        }
+      } else if (playerId && status === 'stopped') {
+        const players = JSON.parse(localStorage.getItem('players')) || [];
+        const player = players.find(p => p.id === playerId);
+        if (player) {
+          document.getElementById('playerName').textContent = player.name;
+          document.getElementById('playerCategory').textContent = player.category;
+          document.getElementById('playerBasePrice').innerHTML = `₹${player.basePrice.toLocaleString()}`;
+          document.getElementById('playerCurrentBid').innerHTML = `₹${currentBid.toLocaleString()}`;
+          document.getElementById('playerImage').src = player.image;
+        }
+      } else {
+        document.getElementById('playerName').textContent = 'No Active Auction';
+        document.getElementById('playerCategory').textContent = '-';
+        document.getElementById('playerBasePrice').innerHTML = '-';
+        document.getElementById('playerCurrentBid').innerHTML = '-';
+        document.getElementById('playerImage').src = 'https://via.placeholder.com/150?text=No+Player';
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      
+      timerInterval = setInterval(() => {
+        const auction = JSON.parse(localStorage.getItem('auction'));
+        if (!auction || auction.status !== 'active') {
+          if (timerInterval) clearInterval(timerInterval);
+          timerInterval = null;
+          return;
+        }
+        
+        let timer = auction.timer;
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          
+          if (auction.playerId && auction.status === 'active') {
+            addToFeed(`⏰ Timer expired! Player not sold.`, 'warning');
+            const players = JSON.parse(localStorage.getItem('players')) || [];
+            const playerIndex = players.findIndex(p => p.id === auction.playerId);
+            if (playerIndex !== -1) {
+              players[playerIndex].currentBid = players[playerIndex].basePrice;
+              localStorage.setItem('players', JSON.stringify(players));
+            }
+            
+            auction.status = 'stopped';
+            auction.timer = 30;
+            auction.currentBid = 0;
+            auction.highestBidder = '';
+            auction.playerId = '';
+            localStorage.setItem('auction', JSON.stringify(auction));
+            loadAuctionState();
+            loadPlayerSelector();
+            showMessage(document.getElementById('auctionMsg'), 'Auction stopped due to timeout.', 'error');
+          }
+        } else {
+          timer--;
+          auction.timer = timer;
+          localStorage.setItem('auction', JSON.stringify(auction));
+          document.getElementById('timer').textContent = timer;
+        }
+      }, 1000);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const playerId = document.getElementById('playerSelect').value;
+      if (!playerId) {
+        showMessage(document.getElementById('auctionMsg'), 'Please select a player first!', 'error');
+        return;
+      }
+      
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      const players = JSON.parse(localStorage.getItem('players')) || [];
+      const player = players.find(p => p.id === playerId);
+      
+      if (!player || player.status === 'sold') {
+        showMessage(document.getElementById('auctionMsg'), 'Player is already sold or not found!', 'error');
+        loadPlayerSelector();
+        return;
+      }
+      
+      auction.playerId = playerId;
+      auction.currentBid = player.basePrice;
+      auction.highestBidder = '';
+      auction.status = 'active';
+      auction.timer = 30;
+      auction.lastBidTime = Date.now();
+      localStorage.setItem('auction', JSON.stringify(auction));
+      
+      addToFeed(`🎤 Auction started for ${player.name} (Base Price: ₹${player.basePrice.toLocaleString()})`, 'success');
+      showMessage(document.getElementById('auctionMsg'), `Auction started for ${player.name}!`, 'success');
+      
+      loadAuctionState();
+      if (timerInterval) clearInterval(timerInterval);
+      startTimer();
+    });
+    
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      if (auction.status === 'active') {
+        auction.status = 'paused';
+        localStorage.setItem('auction', JSON.stringify(auction));
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+        addToFeed(`⏸️ Auction paused by auctioneer.`, 'warning');
+        showMessage(document.getElementById('auctionMsg'), 'Auction paused.', 'success');
+        loadAuctionState();
+      } else if (auction.status === 'paused') {
+        auction.status = 'active';
+        localStorage.setItem('auction', JSON.stringify(auction));
+        startTimer();
+        addToFeed(`▶️ Auction resumed by auctioneer.`, 'success');
+        showMessage(document.getElementById('auctionMsg'), 'Auction resumed.', 'success');
+        loadAuctionState();
+      } else {
+        showMessage(document.getElementById('auctionMsg'), 'No active auction to pause.', 'error');
+      }
+    });
+    
+    document.getElementById('resetTimerBtn').addEventListener('click', () => {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      if (auction.status === 'active' || auction.status === 'paused') {
+        auction.timer = 30;
+        localStorage.setItem('auction', JSON.stringify(auction));
+        document.getElementById('timer').textContent = 30;
+        addToFeed(`🔄 Timer reset to 30 seconds.`, 'info');
+        showMessage(document.getElementById('auctionMsg'), 'Timer reset to 30 seconds.', 'success');
+      } else {
+        showMessage(document.getElementById('auctionMsg'), 'No active auction to reset timer.', 'error');
+      }
+    });
+    
+    document.getElementById('sellBtn').addEventListener('click', () => {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      
+      if (!auction.playerId || auction.status !== 'active') {
+        showMessage(document.getElementById('auctionMsg'), 'No active auction or player selected!', 'error');
+        return;
+      }
+      
+      if (!auction.highestBidder || auction.currentBid === 0) {
+        showMessage(document.getElementById('auctionMsg'), 'No valid bid received! Cannot sell.', 'error');
+        return;
+      }
+      
+      const players = JSON.parse(localStorage.getItem('players')) || [];
+      const teams = JSON.parse(localStorage.getItem('teams')) || [];
+      const soldPlayers = JSON.parse(localStorage.getItem('soldPlayers')) || [];
+      
+      const playerIndex = players.findIndex(p => p.id === auction.playerId);
+      if (playerIndex === -1) {
+        showMessage(document.getElementById('auctionMsg'), 'Player not found!', 'error');
+        return;
+      }
+      
+      const player = players[playerIndex];
+      const teamIndex = teams.findIndex(t => t.name === auction.highestBidder);
+      
+      if (teamIndex === -1) {
+        showMessage(document.getElementById('auctionMsg'), 'Team not found!', 'error');
+        return;
+      }
+      
+      const soldPrice = auction.currentBid;
+      
+      if (teams[teamIndex].budget < soldPrice) {
+        showMessage(document.getElementById('auctionMsg'), `${teams[teamIndex].name} doesn't have enough budget!`, 'error');
+        return;
+      }
+      
+      teams[teamIndex].budget -= soldPrice;
+      if (!teams[teamIndex].playersBought) teams[teamIndex].playersBought = [];
+      teams[teamIndex].playersBought.push({
+        playerId: player.id,
+        playerName: player.name,
+        price: soldPrice,
+        soldAt: new Date().toISOString()
+      });
+      
+      players[playerIndex].status = 'sold';
+      players[playerIndex].currentBid = soldPrice;
+      
+      const soldRecord = {
+        id: "sold_" + Date.now(),
+        playerName: player.name,
+        teamName: teams[teamIndex].name,
+        price: soldPrice,
+        timestamp: new Date().toISOString()
+      };
+      soldPlayers.push(soldRecord);
+      
+      localStorage.setItem('players', JSON.stringify(players));
+      localStorage.setItem('teams', JSON.stringify(teams));
+      localStorage.setItem('soldPlayers', JSON.stringify(soldPlayers));
+      
+      addToFeed(`✅ SOLD! ${player.name} sold to ${teams[teamIndex].name} for ₹${soldPrice.toLocaleString()}`, 'success');
+      showMessage(document.getElementById('auctionMsg'), `${player.name} sold to ${teams[teamIndex].name}!`, 'success');
+      
+      auction.status = 'stopped';
+      auction.playerId = '';
+      auction.currentBid = 0;
+      auction.highestBidder = '';
+      auction.timer = 30;
+      localStorage.setItem('auction', JSON.stringify(auction));
+      
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      
+      loadStats();
+      loadPlayerSelector();
+      loadAuctionState();
+    });
+    
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      
+      auction.status = 'stopped';
+      auction.playerId = '';
+      auction.currentBid = 0;
+      auction.highestBidder = '';
+      auction.timer = 30;
+      localStorage.setItem('auction', JSON.stringify(auction));
+      
+      addToFeed(`⏹️ Auction stopped by auctioneer.`, 'warning');
+      showMessage(document.getElementById('auctionMsg'), 'Auction stopped.', 'success');
+      loadAuctionState();
+      loadPlayerSelector();
+    });
+    
+    document.getElementById('playerSelect').addEventListener('change', () => {
+      const auction = JSON.parse(localStorage.getItem('auction'));
+      if (auction.status === 'active') {
+        showMessage(document.getElementById('auctionMsg'), 'Cannot change player while auction is active! Stop the auction first.', 'error');
+        document.getElementById('playerSelect').value = auction.playerId || '';
+      }
+    });
+    
+    function checkForTeamBids() {
+      if (currentAuctionInterval) clearInterval(currentAuctionInterval);
+      
+      currentAuctionInterval = setInterval(() => {
+        const auction = JSON.parse(localStorage.getItem('auction'));
+        if (auction && auction.status === 'active') {
+          const pendingBids = JSON.parse(localStorage.getItem('pendingBids')) || [];
+          if (pendingBids.length > 0) {
+            const bid = pendingBids.shift();
+            const teams = JSON.parse(localStorage.getItem('teams')) || [];
+            const team = teams.find(t => t.id === bid.teamId);
+            
+            if (team && team.budget >= bid.amount) {
+              auction.currentBid = bid.amount;
+              auction.highestBidder = team.name;
+              auction.timer = 30;
+              auction.lastBidTime = Date.now();
+              localStorage.setItem('auction', JSON.stringify(auction));
+              localStorage.setItem('pendingBids', JSON.stringify(pendingBids));
+              
+              addToFeed(`💰 New bid! ${team.name} bids ₹${bid.amount.toLocaleString()}`, 'info');
+              loadAuctionState();
+            } else if (team && team.budget < bid.amount) {
+              addToFeed(`⚠️ ${team.name} attempted bid of ₹${bid.amount.toLocaleString()} but insufficient budget!`, 'error');
+              localStorage.setItem('pendingBids', JSON.stringify(pendingBids));
+            }
+          }
+        }
+      }, 500);
+    }
+    
+    if (!localStorage.getItem('pendingBids')) {
+      localStorage.setItem('pendingBids', JSON.stringify([]));
+    }
+    
+    loadStats();
+    loadPlayerSelector();
+    loadAuctionState();
+    checkForTeamBids();
+    
+    setInterval(() => {
+      loadStats();
+    }, 5000);
+  </script>
+</body>
+</html>
